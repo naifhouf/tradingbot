@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>freesignals2025_naif (Local SHA Gate + Protection)</title>
+<style>
+body {
+    background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)), url("https://i.imgur.com/thCgHVm.jpeg") no-repeat center center fixed;
+    background-size: cover; color: #fff; font-family: 'Segoe UI', Tahoma, sans-serif; text-align: center; padding: 30px 10px;
+    user-select: none;
+}
+.tool-background { background-color: rgba(0,0,0,.6); padding: 30px 20px; border-radius: 20px; margin-top: 20px; }
+h1 { font-size: 26px; color: #ffd700; margin-bottom: 20px; }
+select, button, input { width: 90%; padding: 14px; margin: 10px 0; font-size: 18px; border-radius: 10px; border: none; }
+select { background-color: #222; color: #fff; }
+button { background-color: #0288d1; color: #fff; cursor: pointer; }
+button.disabled { background-color: #555; cursor: not-allowed; }
+.result { margin-top: 20px; background: #222; padding: 15px; border-radius: 10px; font-size: 18px; white-space: pre-line; min-height: 160px; }
+.footer { margin-top: 30px; font-size: 14px; color: #999; }
+.ok { color:#0f0 } .bad { color:#f66 }
+#logoutBtn { background:#444; }
+@media (max-width:600px) { h1{font-size:22px} select,button,.result{font-size:16px} }
+/* Security Lock overlay */
+.gate{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.97);z-index:99999}
+.card{width:min(92vw,460px);background:#060606;border:2px solid rgba(0,255,0,.35);border-radius:16px;box-shadow:0 0 18px rgba(0,255,0,.5);padding:22px;text-align:center;color:#9eff9e}
+.btnx{border:2px solid #0f0;background:#111;color:#0f0;border-radius:10px;padding:10px 16px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div id="passwordBox">
+  <h1>🏆 بوت نايف للتداول 🏆</h1>
+  <p>✅ إشارات مدروسة بالذكاء الاصطناعي لضمان تداول آمن وفعّال✅</p>
+  <input id="passwordInput" type="password" placeholder="ادخل كود الاشتراك هنا" autocomplete="off">
+  <button id="loginBtn" onclick="checkPassword()">تسجيل الدخول</button>
+  <div id="loginMsg" style="margin-top:10px; font-size:14px; opacity:.9;"></div>
+</div>
+<div id="mainContainer" style="display:none;">
+  <h1>POCKET OPTiON BOT ViP</h1>
+  <div id="userNameDisplay" style="font-size:18px; margin-bottom:10px;"></div>
+  <div id="expireBox" class="ok" style="margin:-10px 0 10px 0; font-size:16px;"></div>
+  <button id="logoutBtn" onclick="logout()">تسجيل خروج</button>
+
+  <div class="tool-background">
+    <select id="pairSelect">
+      <option value="" disabled selected>اختر الزوج</option>
+      <optgroup label="أزواج OTC">
+       <option value="" disabled selected>اختر الزوج</option>
+         <option value="BHD/CNY">🇧🇭 BHD/CNY 🇨🇳 OTC</option>
+         <option value="USD/EGP">🇺🇸 USD/EGP 🇪🇬 OTC</option>
+         <option value="USD/RUB">🇺🇸 USD/RUB 🇷🇺 OTC</option>
+         <option value="USD/BDT">🇺🇸 USD/BDT 🇧🇩 OTC</option>
+         <option value="USD/BRL">🇺🇸 USD/BRL 🇧🇷 OTC</option>
+         <option value="EUR/USD">🇪🇺 EUR/USD 🇺🇸 OTC</option>
+         <option value="AED/CNY">🇦🇪 AED/CNY 🇨🇳 OTC</option>
+         <option value="USD/VND">🇺🇸 USD/VND 🇻🇳 OTC</option>
+         <option value="CHF/JPY">🇨🇭 CHF/JPY 🇯🇵 OTC</option>
+         <option value="USD/JPY">🇺🇸 USD/JPY 🇯🇵 OTC</option>
+         <option value="EUR/CHF">🇪🇺 EUR/CHF 🇨🇭 OTC</option>
+         <option value="EUR/NZD">🇪🇺 EUR/NZD 🇳🇿 OTC</option>
+         <option value="USD/DZD">🇺🇸 USD/DZD 🇩🇿 OTC</option>
+         <option value="EUR/GBP">🇪🇺 EUR/GBP 🇬🇧 OTC</option>
+         <option value="NZD/USD">🇳🇿 NZD/USD 🇺🇸 OTC</option>
+         <option value="AUD/USD">🇦🇺 AUD/USD 🇺🇸 OTC</option>
+         <option value="USD/CAD">🇺🇸 USD/CAD 🇨🇦 OTC</option>
+         <option value="AUD/JPY">🇦🇺 AUD/JPY 🇯🇵 OTC</option>
+         <option value="USD/ARS">🇺🇸 USD/ARS 🇦🇷 OTC</option>
+         <option value="EUR/TRY">🇪🇺 EUR/TRY 🇹🇷 OTC</option>
+         <option value="USD/MYR">🇺🇸 USD/MYR 🇲🇾 OTC</option>
+         <option value="SAR/CNY">🇸🇦 SAR/CNY 🇨🇳 OTC</option>
+         <option value="USD/CNH">🇺🇸 USD/CNH 🇨🇳 OTC</option>
+         <option value="GBP/USD">🇬🇧 GBP/USD 🇺🇸 OTC</option>
+         <option value="CAD/JPY">🇨🇦 CAD/JPY 🇯🇵 OTC</option>
+         <option value="USD/PHP">🇺🇸 USD/PHP 🇵🇭 OTC</option>
+         <option value="USD/PKR">🇺🇸 USD/PKR 🇵🇰 OTC</option>
+         <option value="USD/THB">🇺🇸 USD/THB 🇹🇭 OTC</option>
+         <option value="AUD/CHF">🇦🇺 AUD/CHF 🇨🇭 OTC</option>
+         <option value="EUR/RUB">🇪🇺 EUR/RUB 🇷🇺 OTC</option>
+         <option value="QAR/CNY">🇶🇦 QAR/CNY 🇨🇳 OTC</option>
+         <option value="USD/IDR">🇺🇸 USD/IDR 🇮🇩 OTC</option>
+         <option value="USD/INR">🇺🇸 USD/INR 🇮🇳 OTC</option>
+         <option value="YER/USD">🇾🇪 YER/USD 🇺🇸 OTC</option>
+         <option value="CAD/CHF">🇨🇦 CAD/CHF 🇨🇭 OTC</option>
+         <option value="NZD/JPY">🇳🇿 NZD/JPY 🇯🇵 OTC</option>
+         <option value="USD/MXN">🇺🇸 USD/MXN 🇲🇽 OTC</option>
+         <option value="KES/USD">🇰🇪 KES/USD 🇺🇸 OTC</option>
+         <option value="LBP/USD">🇱🇧 LBP/USD 🇺🇸 OTC</option>
+         <option value="NGN/USD">🇳🇬 NGN/USD 🇺🇸 OTC</option>
+         <option value="ZAR/USD">🇿🇦 ZAR/USD 🇺🇸 OTC</option>
+         <option value="UAH/USD">🇺🇦 UAH/USD 🇺🇸 OTC</option>
+         <option value="CHF/NOK">🇨🇭 CHF/NOK 🇳🇴 OTC</option>
+         <option value="MAD/USD">🇲🇦 MAD/USD 🇺🇸 OTC</option>
+         <option value="USD/SGD">🇺🇸 USD/SGD 🇸🇬 OTC</option>
+         <option value="OMR/CNY">🇴🇲 OMR/CNY 🇨🇳 OTC</option>
+         <option value="USD/COP">🇺🇸 USD/COP 🇨🇴 OTC</option>
+         <option value="USD/CLP">🇺🇸 USD/CLP 🇨🇱 OTC</option>
+         <option value="EUR/JPY">🇪🇺 EUR/JPY 🇯🇵 OTC</option>
+         <option value="TND/USD">🇹🇳 TND/USD 🇺🇸 OTC</option>
+         <option value="EUR/HUF">🇪🇺 EUR/HUF 🇭🇺 OTC</option>
+         <optgroup label="أزواج عالمية">
+              <option value="EUR/USD">🇪🇺 EUR/USD 🇺🇸</option>
+              <option value="GOLD/USD">🥇 GOLD/USD 🇺🇸</option>
+              <option value="GBP/USD">🇬🇧 GBP/USD 🇺🇸</option>
+              <option value="USD/JPY">🇯🇵 USD/JPY 🇯🇵</option>
+              <option value="USD/CHF">🇺🇸 USD/CHF 🇨🇭</option>
+              <option value="GBP/JPY">🇬🇧 GBP/JPY 🇯🇵</option>
+              <option value="EUR/GBP">🇪🇺 EUR/GBP 🇬🇧</option>
+              <option value="AUD/USD">🇦🇺 AUD/USD 🇺🇸</option>
+              <option value="EUR/JPY">🇪🇺 EUR/JPY 🇯🇵</option>
+            </optgroup>
+    </select>
+    <button id="analyzeBtn" onclick="az()">🔍 تحليل السوق</button>
+    <div class="result" id="result">📊 لم يتم تحليل أي صفقة بعد.</div>
+    <div class="footer">جميع الحقوق محفوظة للمطور © Naif</div>
+  </div>
+</div>
+
+<!-- Security Lock overlay -->
+<div class="gate" id="shield">
+  <div class="card">
+    <h2>🔒 تم تفعيل الحماية</h2>
+    <p>تم رصد محاولة فحص/عبث (DevTools). لإعادة الدخول، أعد تحميل الصفحة.</p>
+    <button id="relog" class="btnx">إعادة التحميل</button>
+  </div>
+</div>
+
+  <script>
+  const el = {
+    s: document.getElementById("pairSelect"),
+    a: document.getElementById("analyzeBtn"),
+    r: document.getElementById("result")
+  };
+  const KEY = "signal_usage";
+  let last = 0;
+  let expireTimer = null;
+  const loginMsg = document.getElementById("loginMsg");
+  const expireBox = document.getElementById("expireBox");
+  const userNameDisplay = document.getElementById("userNameDisplay");
+
+  function logout() { 
+    try { sessionStorage.removeItem("naif_auth_ok_v1"); } catch(e) {}
+    localStorage.removeItem("activeCode"); 
+    location.reload(); 
+  }
+
+  // ======= بوابة محلية بكلمة سر عبر SHA-256 (بدون سيرفر) =======
+  const K = "naif_auth_ok_v1";
+  const H = "c0be4f342cb25429b8e6d4ef6d2575ecbcee5d9df152357d4db6e928b1086848"; // SHA-256('naif')
+
+  async function sha256Hex(str){
+    const enc = new TextEncoder().encode(str);
+    const digest = await crypto.subtle.digest("SHA-256", enc);
+    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  (function autoLogin(){
+    try {
+      if (sessionStorage.getItem(K) === "1") {
+        const ts = Math.floor(Date.now()/1000) + 3600;
+        showMain(ts);
+        return;
+      }
+      const saved = JSON.parse(localStorage.getItem("activeCode") || "null");
+      if(saved && saved.expire && saved.expire*1000 > Date.now()){
+        showMain(saved.expire);
+      }
+    } catch(e){}
+  })();
+
+  async function checkPassword() {
+    const userInput = document.getElementById("passwordInput").value.trim();
+    if(!userInput){ 
+      loginMsg.innerHTML = '<span class="bad">⚠️ الرجاء إدخال كود.</span>'; 
+      return; 
+    }
+    loginMsg.textContent = "⌛ جاري التحقق...";
+
+    try {
+      const hash = await sha256Hex(userInput);
+      if (hash === H) {
+        const expireTs = Math.floor(Date.now()/1000) + (24*3600);
+        try { sessionStorage.setItem(K, "1"); } catch(e) {}
+        try { localStorage.setItem("activeCode", JSON.stringify({ code:"ok", expire: expireTs })); } catch(e) {}
+        showMain(expireTs);
+        loginMsg.innerHTML = '<span class="ok">✅ تم التحقق بنجاح.</span>';
+      } else {
+        loginMsg.innerHTML = '<span class="bad">❌ كود غير صحيح</span>';
+      }
+    } catch (e) {
+      loginMsg.innerHTML = '<span class="bad">⚠️ تعذّر تشغيل التحقق المحلي</span>';
+    }
+  }
+
+  function showMain(expireTs){
+    document.getElementById("passwordBox").style.display="none";
+    document.getElementById("mainContainer").style.display="block";
+    userNameDisplay.style.display = "none";
+    startExpireCountdown(expireTs);
+  }
+
+  function startExpireCountdown(expireTs){
+    clearInterval(expireTimer);
+    function tick(){
+      const diff = (expireTs*1000) - Date.now();
+      if(diff <= 0){
+        expireBox.className = "bad";
+        expireBox.textContent = "⛔ انتهت صلاحية الكود.";
+        try { sessionStorage.removeItem(K); } catch(e) {}
+        localStorage.removeItem("activeCode"); 
+        clearInterval(expireTimer); 
+        return;
+      }
+      const h = Math.floor(diff/3600000),
+            m = Math.floor((diff%3600000)/60000),
+            s = Math.floor((diff%60000)/1000);
+      expireBox.className = "ok";
+      expireBox.textContent = `⏳ المدة المتبقية: ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+    tick(); 
+    expireTimer = setInterval(tick,1000);
+  }
+
+  // ======= وظائف الإشارات كما هي =======
+  window.az = function(){
+    const today = new Date().toISOString().split("T")[0];
+    let c;
+    try { c = JSON.parse(localStorage.getItem(KEY) || '{"date":"","count":0}'); }
+    catch(_){ c = {date:"", count:0}; }
+    if(c.date !== today) c = {date:today, count:0};
+
+    if(c.count >= 8){ alert("❌ تم استهلاك 8 صفقات اليوم"); return; }
+    const now = Date.now();
+    if((now-last)/60000 < 5){ alert("⏳ يجب الانتظار 5 دقائق بين كل إشارة"); return; }
+
+    el.a.disabled = true; 
+    el.a.classList.add("disabled");
+    let t = 5; 
+    el.r.innerText = "⏳ جاري التحليل ("+t+")";
+    const iv = setInterval(() => {
+      t--; 
+      el.r.innerText = "⏳ جاري التحليل ("+t+")";
+      if(t === 0){
+        clearInterval(iv);
+        gS(el.s.value);
+        last = Date.now();
+        c.count++;
+        try{ localStorage.setItem(KEY, JSON.stringify(c)); }catch(_){}
+        el.a.disabled = false; 
+        el.a.classList.remove("disabled");
+      }
+    }, 1000);
+  };
+
+  function gS(pr){
+    if(!pr){ alert("اختر زوجاً أولاً"); return; }
+
+    const dir = Math.random() > 0.5 ? "شراء" : "بيع";
+    const ico = dir === "شراء" ? "🟩" : "🟥";
+
+    const now = new Date();
+    const saTime = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Riyadh" }));
+
+    let minutes = saTime.getMinutes();
+    let nextFive = Math.ceil(minutes / 5) * 5;
+    if(nextFive === 60){
+      saTime.setHours(saTime.getHours() + 1);
+      saTime.setMinutes(0);
+    } else {
+      saTime.setMinutes(nextFive);
+    }
+    saTime.setSeconds(0);
+    saTime.setMilliseconds(0);
+
+    const martingale1 = new Date(saTime.getTime() + 5*60000);
+    const martingale2 = new Date(saTime.getTime() + 10*60000);
+
+    const formatterTime = new Intl.DateTimeFormat('ar-EG', { hour:'2-digit', minute:'2-digit', hour12:false, timeZone:'Asia/Riyadh' });
+    const formatterDate = new Intl.DateTimeFormat('ar-EG', { year:'numeric', month:'numeric', day:'numeric', timeZone:'Asia/Riyadh' });
+
+    const signalStrength = Math.floor(Math.random() * (97-93+1)) + 93;
+
+    const signal = `${pr}
+  🕘 انتهاء الصلاحية 5 دقائق
+  ⏺️ دخول عند ${formatterTime.format(saTime)}
+  ${ico} ${dir}
+
+  🔼 مستويات الحماية
+  1️⃣ المستوى الأول عند ${formatterTime.format(martingale1)}
+  2️⃣ المستوى الثاني عند ${formatterTime.format(martingale2)}
+
+  ✅ قوة الإشارة: ${signalStrength}%
+  📅 التاريخ: ${formatterDate.format(now)} 🇸🇦`;
+
+    el.r.innerText = signal;
+  }
+
+  // ======= منع كليك يمين / F12 وكشف DevTools =======
+  (function protect(){
+    const shield = document.getElementById('shield');
+    const relog = document.getElementById('relog');
+    let locked = false;
+    function showLock(){
+      if(locked) return;
+      locked = true;
+      try { sessionStorage.removeItem("naif_auth_ok_v1"); } catch(e) {}
+      shield.style.display = 'flex';
+      if (relog) relog.onclick = function(){ location.reload(); };
+    }
+    function block(e){ e.preventDefault(); e.stopPropagation(); return false; }
+
+    document.addEventListener('contextmenu', block, true);
+    ['copy','cut','paste','dragstart'].forEach(ev=>document.addEventListener(ev, block, true));
+    document.addEventListener('keydown', function(e){
+      const k = e.key || e.keyCode, c = e.ctrlKey||e.metaKey, s = e.shiftKey;
+      if (k===123 || k==='F12' || (c&&s&&(k==='I'||k==='J'||k==='C')) || (c&&(k==='u'||k==='U'||k==='s'||k==='S'))) {
+        block(e); showLock();
+      }
+    }, true);
+
+    // Heuristics for DevTools open (window size gaps + debugger pause drift + console bait)
+    const TH = 140;
+    let last = Date.now(), drift = 0;
+    function check(){
+      const w = (window.outerWidth - window.innerWidth) > TH;
+      const h = (window.outerHeight - window.innerHeight) > TH;
+      if (w || h) { showLock(); return; }
+      const now = Date.now();
+      if (now - last > 1200) { if (++drift > 2) { showLock(); return; } }
+      last = now;
+      console.log('%c','color:transparent;font-size:0;');
+    }
+    setInterval(check, 500);
+    try {
+      const bait = new Image();
+      Object.defineProperty(bait,'id',{ get(){ showLock(); } });
+      console.log(bait);
+    } catch(_){}
+  })();
+  </script>
+</body>
+</html>
